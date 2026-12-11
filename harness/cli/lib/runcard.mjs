@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { readCommand } from './command-meta.mjs';
 import { connectStdio } from '../../agent-api/js/ga-env.mjs';
@@ -18,7 +18,6 @@ const OUTPUT = '.ga-tmp/run-card';
 const SPLIT = 'showcase';
 const CONFIDENCE = 0.95;
 const EVIDENCE_FORMAT = 'ga.benchmark-evidence.v1';
-const CLI = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 const MAKING_FILE = 'production/making.json';
 const RUN_CARD_SCHEMA = JSON.parse(readFileSync(new URL('../../kits/schemas/run-card.schema.json', import.meta.url)));
 const MAKING_SCHEMA = RUN_CARD_SCHEMA.properties.making;
@@ -169,7 +168,7 @@ export function buildRunCard({ description, arena, packagePath, title, capabilit
       humanLadder: evidence.humanLadder ?? { status: 'not-measured', ratingAnchors: arena.ratingAnchors ?? [] },
     },
     reproduce: {
-      command: shellCommand([process.execPath, CLI, 'arena', packagePath, '--split', split, '--difficulty', difficulty,
+      command: shellCommand(['npx', '--no-install', 'ga', 'arena', packagePath, '--split', split, '--difficulty', difficulty,
         ...(scenario === undefined ? [] : ['--scenario', scenario]), '--seeds', seeds.join(','), '--policies', `${baseline.id},${candidate.id}`]),
       node: process.version,
     },

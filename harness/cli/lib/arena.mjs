@@ -93,7 +93,7 @@ export async function policyIdentity(name, dir, manifest) {
     const file = path.resolve(name.slice(4));
     const config = await readFile(file);
     const { recordingFile } = JSON.parse(config);
-    requireThat(typeof recordingFile === 'string', 'Offline LLM policy needs recordingFile');
+    requireThat(typeof recordingFile === 'string', 'Offline LLM policy needs recordingFile. Select llm+provider:<config> to opt in to a provider.');
     const entrySha256 = sha256(config);
     const recordingSha256 = sha256(await readFile(path.resolve(path.dirname(file), recordingFile)));
     return { id: name, policyId: 'sha256:' + sha256(JSON.stringify([entrySha256, recordingSha256])),
