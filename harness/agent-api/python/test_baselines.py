@@ -259,4 +259,4 @@ def test_public_run_card_uses_localized_copy_and_rotation_scores(tmp_path):
     for phrase in ("Three-way Market", "Choose a bid &amp; read the outcome.", "Draw a legal move.",
                    "3 seats", "Mean seat score across rotations"):
         assert phrase in html
-    assert card["reproduce"]["command"].startswith("npx ga arena ")
+    assert card["reproduce"]["command"].startswith("npx --no-install ga arena ")

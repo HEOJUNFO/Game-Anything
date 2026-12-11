@@ -77,6 +77,9 @@ Game-Anything 把学知识变成互动的游戏挑战，涵盖：
 
 ## 📰 近况
 
+- **2026-12-11** 🧱 **玩法、画风、学科分开挑，检查真的去玩一遍** — 类型模板现在是素材：怎么玩、长什么样、教什么，可以分开选；每个 2D 模板都带三套画风，换的是画法，不只是颜色。`ga verify` 现在会沿着真实的一局去听音效，用键盘和触屏各玩一遍，并检查每一关是否真的改变了玩家的决定。有存档的游戏刷新后可以选继续或重来；`ga export` 能把游戏变成一个文件，老师直接发给学生，交出前会先离线完整玩一遍。
+  智能体也在同样的游戏里训练：留出的任务和训练用的不一样，只背开局的策略现在过不了。
+
 - **2026-12-10** 🎨 **先设计再套模板、默认生成美术、又多三个编程 agent** — 一句话需求现在先得到一份体验设计，再进入模板：由独立的评审按八项标准给候选概念打分，凡是带着玩家一步步走学科流程、或在屏幕上标出下一步的设计一律否决。每个类型模板新建出来就能通过 `ga verify`；每款新游戏会先写自己的美术设定，先出主视觉，再从中派生背景、角色和道具（`ga art`）。Gemini CLI、Antigravity CLI 和 DeepSeek Harness 加入评审宿主；Gemini 和 Antigravity 还能评判截图、在竞技场里出招。
   `ga assets gen --provider meshy` 用你自己的 Meshy 密钥生成带贴图的 3D 模型（[@ChenZiHong-Gavin](https://github.com/ChenZiHong-Gavin)，[#5](https://github.com/HKUDS/Game-Anything/pull/5)）；每个生成服务现在都是一个文件，你可以加上自己的（`ga assets providers`）。另有几项社区贡献：Piece by Piece、Street Band 和 Truss Me! 把空格和回车留给当前聚焦的按钮，Space Courier 切换语言时不再重开这一局，Not One Atom 的天平只在每种元素都配平时才放平，Node 路径带空格时模型调用测试照常运行（[@XAE-A-Xii](https://github.com/XAE-A-Xii)，[#23](https://github.com/HKUDS/Game-Anything/pull/23)、[#24](https://github.com/HKUDS/Game-Anything/pull/24)、[#25](https://github.com/HKUDS/Game-Anything/pull/25)、[#26](https://github.com/HKUDS/Game-Anything/pull/26)）；GameHub 里的 GLB 模型保留贴图（[@HEOJUNFO](https://github.com/HEOJUNFO)，[#27](https://github.com/HKUDS/Game-Anything/pull/27)），最近五局面板也保持排版（[@ameya-amg](https://github.com/ameya-amg)，[#20](https://github.com/HKUDS/Game-Anything/pull/20)）。根据玩家反馈（[#21](https://github.com/HKUDS/Game-Anything/issues/21)、[#4](https://github.com/HKUDS/Game-Anything/issues/4)），Truss Me! 和 Big-O Warehouse 的结算画面写明了每个数字指什么，两款游戏在手机上的点按区域也更大了。
 
@@ -167,6 +170,10 @@ Game-Anything 是一个简单的学习循环：
 在 GameHub 上逛逛 **16 款首发游戏，覆盖 10 大领域**。
 
 [![16 款首发游戏的封面和实机画面](assets/readme/cover-wall.webp)][gamehub]
+
+### 给你已经在玩的游戏装模组
+
+模组给你已经在玩的游戏加一条真实规则，直接作用在你自己的存档或世界里。GameHub 上的每个下载，在有人进游戏实际玩通之前都标为"未测试"。[怎么做、怎么装](harness/skills/ga-mod/SKILL.md)
 
 ## 做一款自己的游戏
 
