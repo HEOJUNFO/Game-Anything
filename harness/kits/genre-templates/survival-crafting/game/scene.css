@@ -122,6 +122,8 @@ body:not(.past-tutorial):has([data-ga-confirmed]) #news { visibility: hidden; }
   #stats .measure { font-size: 14px; padding: 2px 6px; }
   #stats { max-width: 365px; }
   .camp-control { font-size: 14px; min-height: 44px; padding: 2px 6px; max-width: 148px; }
+  /* Fixed card boxes: the overlap solver then places every card the same way whichever pack font wraps the text. */
+  .camp-control:not(.idle) { inline-size: 148px; block-size: 78px; }
   .camp-control .action-sub, .camp-control .action-limit { font-size: 14px; }
   .wind-label, .ga-tutorial__prompt, .ga-tutorial__confirmed, .ga-tutorial__toggle, #news { font-size: 15px; }
   .ga-tutorial__controls { top: auto; right: 10px; bottom: 11px; }
