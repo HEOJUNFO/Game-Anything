@@ -45,7 +45,7 @@ test('the selected pack is read from style or templateStyle', () => {
   assert.notEqual(selectedPack({ style: { pack: 'ink-and-paper' } }), 'cozy-pixel');
 });
 
-test('composition comparison catches legality, state and shifted inputs', async (t) => {
+test('composition comparison catches legality, state and moved inputs', async (t) => {
   const before = { legal: [{ id: 'strike' }, { id: 'wait', idle: true }], state: { turn: 0 },
     status: 'playing', targets: [{ id: 'strike', center: [320, 550], bounds: [300, 530, 340, 570] }], viewport: [1280, 800] };
   const same = { before, after: { ...structuredClone(before), state: { turn: 1 } }, action: 'strike' };
@@ -58,10 +58,23 @@ test('composition comparison catches legality, state and shifted inputs', async 
   changed.after.state.turn++;
   assert.deepEqual(compositionProblems(same, changed),
     ['before legal differs', 'before targets differ (strike moved up to 30px)', 'after state differs']);
-  await t.test('rejects an overlapping target shifted one pixel', () => {
-    const slightShift = structuredClone(same);
-    slightShift.before.targets[0] = { id: 'strike', center: [321, 550], bounds: [301, 530, 341, 570] };
-    assert.deepEqual(compositionProblems(same, slightShift), ['before targets differ (strike moved up to 1px)']);
+  await t.test('accepts a resized target that still covers the reference centre', () => {
+    const resized = structuredClone(same);
+    resized.before.targets[0] = { id: 'strike', center: [329, 550], bounds: [301, 528, 358, 572] };
+    assert.deepEqual(compositionProblems(same, resized), []);
+  });
+  await t.test('rejects a target moved off the reference centre', () => {
+    const moved = structuredClone(same);
+    moved.before.targets[0] = { id: 'strike', center: [341, 550], bounds: [321, 530, 361, 570] };
+    assert.deepEqual(compositionProblems(same, moved), ['before targets differ (strike moved up to 21px)']);
+  });
+  await t.test('rejects a missing or renamed action', () => {
+    const renamed = structuredClone(same);
+    renamed.before.targets[0].id = 'guard';
+    assert.deepEqual(compositionProblems(same, renamed), ['before targets differ (actions strike vs guard)']);
+    const missing = structuredClone(same);
+    missing.before.targets = [];
+    assert.deepEqual(compositionProblems(same, missing), ['before targets differ (actions strike vs )']);
   });
 });
 

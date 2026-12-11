@@ -188,10 +188,12 @@ function snapshot() {
   return { legal, state: api.state(), status: api.status(), targets, viewport: [innerWidth, innerHeight] };
 }
 
-function sharedTargets(first, second) {
-  return first.length === second.length && first.every(({ id, center, bounds }, index) => {
-    const peer = second[index];
-    return peer.id === id && isDeepStrictEqual(center, peer.center) && isDeepStrictEqual(bounds, peer.bounds);
+// A look may resize a control, but the same actions must exist and each reference centre
+// must still land on the same action, so one tap does the same thing in every pack.
+function sharedTargets(reference, candidate) {
+  return reference.length === candidate.length && reference.every(({ id, center: [x, y] }, index) => {
+    const { id: peer, bounds: [left, top, right, bottom] } = candidate[index];
+    return peer === id && x >= left && x <= right && y >= top && y <= bottom;
   });
 }
 
