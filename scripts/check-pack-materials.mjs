@@ -195,13 +195,30 @@ function sharedTargets(first, second) {
   });
 }
 
+// Templates with a shipped style record the pack under style; the rest under templateStyle.
+export function selectedPack(manifest) {
+  return manifest.style?.pack ?? manifest.templateStyle?.pack;
+}
+
+// Name what moved, so a failure says whether an action vanished or shifted and by how much.
+export function targetShift(first, second) {
+  const ids = (list) => list.map(({ id }) => id).join(',');
+  if (ids(first) !== ids(second)) return `actions ${ids(first)} vs ${ids(second)}`;
+  let worst = { id: '', px: 0 };
+  first.forEach(({ id, bounds }, index) => {
+    const px = Math.max(...bounds.map((value, edge) => Math.abs(value - second[index].bounds[edge])));
+    if (px > worst.px) worst = { id, px };
+  });
+  return `${worst.id} moved up to ${Math.round(worst.px * 10) / 10}px`;
+}
+
 export function compositionProblems(reference, candidate) {
   return ['before', 'after'].flatMap((phase) => {
     const a = reference[phase], b = candidate[phase];
     const differences = ['state', 'status', 'legal', 'viewport']
       .filter((field) => !isDeepStrictEqual(a[field], b[field]))
       .map((field) => `${phase} ${field} differs`);
-    if (!sharedTargets(a.targets, b.targets)) differences.push(`${phase} targets differ`);
+    if (!sharedTargets(a.targets, b.targets)) differences.push(`${phase} targets differ (${targetShift(a.targets, b.targets)})`);
     return differences;
   }).concat(reference.action === candidate.action ? [] : ['different action']);
 }
@@ -449,7 +466,7 @@ async function checkMaterials(rows, { out, smoke = false }) {
           [locale, JSON.parse(readFileSync(pkg.path(pkg.languages.dir ?? 'game/i18n', `${locale}.json`), 'utf8'))]));
         const titles = titleProblems(pkg.manifest, copy);
         if (titles.length) throw new Error(titles.join('; '));
-        if (pkg.manifest.templateStyle?.pack !== pack) throw new Error('ga init did not select the requested pack');
+        if (selectedPack(pkg.manifest) !== pack) throw new Error('ga init did not select the requested pack');
         if (smoke) {
           try { runGa(['verify', dir, '--only', smokeSuites.join(',')]); }
           catch (error) { failures.push(`${label}: ${error.message}`); }

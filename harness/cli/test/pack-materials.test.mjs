@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { discoverTemplates } from '../../kits/genre-templates/registry.mjs';
 import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
 import {
-  captureNativeSwatch, captureSwatch, compositionProblems, lookCoverage, packMaterialRows,
+  captureNativeSwatch, captureSwatch, compositionProblems, selectedPack, lookCoverage, packMaterialRows,
   recolorProblems, requestedRoles, scorePackBallot, titleProblems,
 } from '../../../scripts/check-pack-materials.mjs';
 
@@ -38,6 +38,13 @@ test('material title slots must be XXX even when sample content has its own labe
     ['ga.json:title must be XXX', 'ga.json:subtitle must be XXX', 'game/i18n/zh-CN.json:subtitle must be XXX']);
 });
 
+test('the selected pack is read from style or templateStyle', () => {
+  assert.equal(selectedPack({ style: { pack: 'cozy-pixel' } }), 'cozy-pixel');
+  assert.equal(selectedPack({ templateStyle: { pack: 'bold-comic', version: 1 } }), 'bold-comic');
+  assert.equal(selectedPack({}), undefined);
+  assert.notEqual(selectedPack({ style: { pack: 'ink-and-paper' } }), 'cozy-pixel');
+});
+
 test('composition comparison catches legality, state and shifted inputs', async (t) => {
   const before = { legal: [{ id: 'strike' }, { id: 'wait', idle: true }], state: { turn: 0 },
     status: 'playing', targets: [{ id: 'strike', center: [320, 550], bounds: [300, 530, 340, 570] }], viewport: [1280, 800] };
@@ -50,11 +57,11 @@ test('composition comparison catches legality, state and shifted inputs', async 
   changed.before.targets[0] = { id: 'strike', center: [350, 550], bounds: [330, 530, 370, 570] };
   changed.after.state.turn++;
   assert.deepEqual(compositionProblems(same, changed),
-    ['before legal differs', 'before targets differ', 'after state differs']);
+    ['before legal differs', 'before targets differ (strike moved up to 30px)', 'after state differs']);
   await t.test('rejects an overlapping target shifted one pixel', () => {
     const slightShift = structuredClone(same);
     slightShift.before.targets[0] = { id: 'strike', center: [321, 550], bounds: [301, 530, 341, 570] };
-    assert.deepEqual(compositionProblems(same, slightShift), ['before targets differ']);
+    assert.deepEqual(compositionProblems(same, slightShift), ['before targets differ (strike moved up to 1px)']);
   });
 });
 
