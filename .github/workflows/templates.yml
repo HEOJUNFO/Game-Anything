@@ -48,6 +48,7 @@ jobs:
       # Templates are starting materials: a full verify here is a report, not a gate.
       # The finished game a user makes still has to pass ga verify in its own flow.
       - continue-on-error: true
+        timeout-minutes: 40
         env:
           TEMPLATE: ${{ matrix.template }}
           PACK: ${{ matrix.pack }}

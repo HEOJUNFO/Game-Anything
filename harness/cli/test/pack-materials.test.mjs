@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { discoverTemplates } from '../../kits/genre-templates/registry.mjs';
 import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
 import {
-  captureNativeSwatch, captureSwatch, compositionProblems, selectedPack, lookCoverage, packMaterialRows,
+  captureNativeSwatch, captureSwatch, compositionProblems, selectedPack, settledSnapshot, lookCoverage, packMaterialRows,
   recolorProblems, requestedRoles, scorePackBallot, titleProblems,
 } from '../../../scripts/check-pack-materials.mjs';
 
@@ -43,6 +43,15 @@ test('the selected pack is read from style or templateStyle', () => {
   assert.equal(selectedPack({ templateStyle: { pack: 'bold-comic', version: 1 } }), 'bold-comic');
   assert.equal(selectedPack({}), undefined);
   assert.notEqual(selectedPack({ style: { pack: 'ink-and-paper' } }), 'cozy-pixel');
+});
+
+test('controls are compared at rest, and endless motion fails', async () => {
+  let reads = 0;
+  const settling = { evaluate: async () => ({ x: Math.min(++reads, 3) }), waitForTimeout: async () => {} };
+  assert.deepEqual(await settledSnapshot(settling, { interval: 1, limit: 50 }), { x: 3 });
+  let tick = 0;
+  const restless = { evaluate: async () => ({ x: ++tick }), waitForTimeout: async () => {} };
+  await assert.rejects(settledSnapshot(restless, { interval: 1, limit: 20 }), /did not come to rest/);
 });
 
 test('composition comparison catches legality, state and moved inputs', async (t) => {

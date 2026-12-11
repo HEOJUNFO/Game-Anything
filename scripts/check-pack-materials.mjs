@@ -225,6 +225,19 @@ export function compositionProblems(reference, candidate) {
   }).concat(reference.action === candidate.action ? [] : ['different action']);
 }
 
+// Entrances and feedback animate controls for about a second. Compare resting layouts:
+// take the snapshot once two reads 150 ms apart agree, and give up after 5 s.
+export async function settledSnapshot(page, { interval = 150, limit = 5000 } = {}) {
+  let previous = await page.evaluate(snapshot);
+  for (let waited = 0; waited < limit; waited += interval) {
+    await page.waitForTimeout(interval);
+    const current = await page.evaluate(snapshot);
+    if (isDeepStrictEqual(current, previous)) return current;
+    previous = current;
+  }
+  throw new Error('Controls did not come to rest within 5 s');
+}
+
 async function captureComposition(page, { name, width, height }, lang, capture, reference) {
   await page.evaluate(() => document.fonts.ready);
   const titles = await page.locator('h1, [data-ga-copy="title"], [data-ga-copy="subtitle"], .subtitle')
@@ -235,7 +248,7 @@ async function captureComposition(page, { name, width, height }, lang, capture, 
   await capture('ready');
   const start = page.locator('[data-ga-ui="start"]').filter({ visible: true });
   await start[name === 'phone' ? 'tap' : 'click']();
-  const before = await page.evaluate(snapshot);
+  const before = await settledSnapshot(page);
   if (!isDeepStrictEqual(before.viewport, [width, height])) throw new Error('Capture did not use the requested viewport');
   const action = reference?.action ??
     before.legal.find(({ id, idle }) => !idle && before.targets.some((target) => target.id === id))?.id;
@@ -247,7 +260,7 @@ async function captureComposition(page, { name, width, height }, lang, capture, 
   if (name === 'phone') await page.touchscreen.tap(...point.center);
   else await page.mouse.click(...point.center);
   await page.waitForFunction((previous) => JSON.stringify(window.__GA__.state()) !== previous, JSON.stringify(before.state));
-  const after = await page.evaluate(snapshot);
+  const after = await settledSnapshot(page);
   await capture('action');
   return { before, action, after };
 }
